@@ -805,14 +805,15 @@ void uvm_resource_pool::print_resources( uvm_resource_types::rsrc_q_t* rq,
                                          bool audit ) const
 {
   uvm_resource_base* r;
-  uvm_line_printer* printer = new uvm_line_printer();
+  auto printer = uvm_make_handle<uvm_line_printer>();
   int size = 0;
 
-  printer->knobs.separator.clear(); // no separators used
-  printer->knobs.full_name = 0;
-  printer->knobs.identifier = 0;
-  printer->knobs.type_name = 0;
-  printer->knobs.reference = 0;
+  printer->set_separators(""); // no separators used
+  printer->set_root_enabled(false);
+  printer->set_name_enabled(false);
+  printer->set_type_name_enabled(false);
+  printer->set_size_enabled(false);
+  printer->set_id_enabled(false);
 
   if(rq != nullptr)
     size = rq->size();
@@ -826,12 +827,10 @@ void uvm_resource_pool::print_resources( uvm_resource_types::rsrc_q_t* rq,
   for(int i = 0; i < size; i++)
   {
     r = rq->get(i);
-    r->print(printer);
+    r->print(printer.get());
     if(audit == true)
       r->print_accessors();
   }
-
-  delete printer;
 }
 
 //--------------------------------------------------------------------

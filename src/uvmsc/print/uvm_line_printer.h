@@ -26,7 +26,6 @@
 #include <systemc>
 
 #include "uvmsc/print/uvm_printer.h"
-#include "uvmsc/print/uvm_tree_printer.h"
 
 //////////////
 
@@ -39,7 +38,7 @@ namespace uvm {
 //! The line printer prints output in a line format.
 //------------------------------------------------------------------------------
 
-class uvm_line_printer : public uvm_tree_printer
+class uvm_line_printer : public uvm_printer
 {
  public:
 
@@ -50,16 +49,24 @@ class uvm_line_printer : public uvm_tree_printer
   //! contains no line-feeds and no indentation.
   //----------------------------------------------------------------------------
 
-  uvm_line_printer()
-  {
-    newline = " ";
-    knobs.indent = 0;
-  }
+  uvm_line_printer( const std::string& name = "" );
+
+  std::string get_type_name() const override;
+  static uvm_handle<uvm_line_printer> get_default();
+  static void set_default( uvm_handle<uvm_line_printer> printer );
+
+  std::string emit() override;
+  void flush() override;
+
+  virtual void set_separators( const std::string& separators );
+  virtual std::string get_separators() const;
+
+ private:
+  std::string m_separators = "{}";
 };
 
 //////////////
 
-//uvm_line_printer* uvm_default_line_printer = new uvm_line_printer();
 
 } // namespace uvm
 

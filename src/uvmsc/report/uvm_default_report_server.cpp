@@ -576,10 +576,10 @@ std::string uvm_default_report_server::compose_report_message(
   else
   {
     auto printer = uvm_coreservice_t::get()->get_default_printer();
-    prefix = printer->knobs.prefix;
-    printer->knobs.prefix = " +";
+    prefix = printer->get_line_prefix();
+    printer->set_line_prefix(" +");
     msg_body_str = report_message->get_message() + "\n" + el_container->sprint();
-    printer->knobs.prefix = prefix;
+    printer->set_line_prefix(prefix);
   }
 
   if (report_object_name.empty())

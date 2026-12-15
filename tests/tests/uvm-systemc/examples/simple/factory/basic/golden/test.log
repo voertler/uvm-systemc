@@ -23,27 +23,27 @@ All types registered with the factory: 22 total
 (*) Types with no associated type name will be printed as <unknown>
 ####
 UVM_INFO <removed by verify-uvm.pl> @ 15 ns: top.e.gen1 [PKTGEN] Getting a packet from top.e.gen1 (mygen)
-Got packet: mypacket packet: (mypacket@<removed by verify-uvm.pl>) {
+Got packet: mypacket packet: @<removed by verify-uvm.pl> {
   addr: 0x1234
   data: 0x5678
 }
 UVM_INFO <removed by verify-uvm.pl> @ 30 ns: top.e.gen1 [PKTGEN] Getting a packet from top.e.gen1 (mygen)
-Got packet: mypacket packet: (mypacket@<removed by verify-uvm.pl>) {
+Got packet: mypacket packet: @<removed by verify-uvm.pl> {
   addr: 0x1234
   data: 0x5678
 }
 UVM_INFO <removed by verify-uvm.pl> @ 45 ns: top.e.gen1 [PKTGEN] Getting a packet from top.e.gen1 (mygen)
-Got packet: mypacket packet: (mypacket@<removed by verify-uvm.pl>) {
+Got packet: mypacket packet: @<removed by verify-uvm.pl> {
   addr: 0x1234
   data: 0x5678
 }
 UVM_INFO <removed by verify-uvm.pl> @ 60 ns: top.e.gen1 [PKTGEN] Getting a packet from top.e.gen1 (mygen)
-Got packet: mypacket packet: (mypacket@<removed by verify-uvm.pl>) {
+Got packet: mypacket packet: @<removed by verify-uvm.pl> {
   addr: 0x1234
   data: 0x5678
 }
 UVM_INFO <removed by verify-uvm.pl> @ 75 ns: top.e.gen1 [PKTGEN] Getting a packet from top.e.gen1 (mygen)
-Got packet: mypacket packet: (mypacket@<removed by verify-uvm.pl>) {
+Got packet: mypacket packet: @<removed by verify-uvm.pl> {
   addr: 0x1234
   data: 0x5678
 }

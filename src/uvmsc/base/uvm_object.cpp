@@ -274,12 +274,16 @@ uvm_object* uvm_object::clone()
 
 void uvm_object::print( uvm_printer* printer ) const
 {
+  uvm_handle<uvm_printer> default_printer;
   if (printer == nullptr)
-    printer = uvm_coreservice_t::get()->get_default_printer().get();
+  {
+    default_printer = uvm_printer::get_default();
+    printer = default_printer.get();
+  }
 
-  //$fwrite(printer.knobs.mcd,); // TODO printer knobs?
-  std::string s = sprint(printer);
-  std::cout << s;
+  const auto text = sprint(printer);
+  if (auto file = printer->get_file())
+    *file << text;
 }
 
 //----------------------------------------------------------------------------
@@ -291,8 +295,12 @@ void uvm_object::print( uvm_printer* printer ) const
 
 std::string uvm_object::sprint( uvm_printer* printer ) const
 {
-  if( printer == nullptr )
-    printer = uvm_coreservice_t::get()->get_default_printer().get();
+  uvm_handle<uvm_printer> default_printer;
+  if (printer == nullptr)
+  {
+    default_printer = uvm_printer::get_default();
+    printer = default_printer.get();
+  }
 
   // not at top-level, must be recursing into sub-object
   if(!printer->istop())
@@ -303,11 +311,9 @@ std::string uvm_object::sprint( uvm_printer* printer ) const
     return "";
   }
 
+  if (printer->get_bottom_element())
+    printer->flush();
   printer->print_object(get_name(), *this);
-  // backward compat with sprint knob: if used,
-  //    print that, do not call emit()
-  if (!printer->m_string.empty())
-    return printer->m_string;
 
   return printer->emit();
 }
@@ -761,16 +767,16 @@ void uvm_object::set_object_local( const std::string& field_name,
 
 std::ostream& operator<<( std::ostream& os, const uvm_object& obj ) {
   uvm_object* mobj = const_cast<uvm_object*>(&obj);
-  uvm_printer* prt = uvm_coreservice_t::get()->get_uvm_default_tree_printer();
-  os << mobj->sprint(prt);
+  const auto prt = uvm_tree_printer::get_default();
+  os << mobj->sprint(prt.get());
   return os;
 }
 
 std::ostream& operator<<( std::ostream& os, const uvm_object* obj )
 {
   uvm_object* mobj = const_cast<uvm_object*>(obj);
-  uvm_printer* prt = uvm_coreservice_t::get()->get_uvm_default_tree_printer();
-  os << mobj->sprint(prt);
+  const auto prt = uvm_tree_printer::get_default();
+  os << mobj->sprint(prt.get());
   return os;
 }
 

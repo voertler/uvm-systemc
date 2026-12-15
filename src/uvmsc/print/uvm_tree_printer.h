@@ -44,15 +44,27 @@ namespace uvm {
 class uvm_tree_printer: public uvm_printer
 {
  public:
-  uvm_tree_printer();
-  virtual ~uvm_tree_printer();
-  virtual std::string emit();
+  std::string get_type_name() const override;
+  static uvm_handle<uvm_tree_printer> get_default();
+  static void set_default( uvm_handle<uvm_tree_printer> printer );
 
-  static std::shared_ptr<uvm_tree_printer> get_default();
+  uvm_tree_printer( const std::string& name = "" );
+  ~uvm_tree_printer() override;
+  std::string emit() override;
+  virtual void set_indent( int indent );
+  virtual int get_indent() const;
 
-  static void set_default(std::shared_ptr<uvm_tree_printer> );
+  void flush() override;
 
+  virtual void set_separators( const std::string& separators );
+  virtual std::string get_separators() const;
+
+ protected:
   std::string newline;
+
+ private:
+  std::string m_separators = "{}";
+  int m_indent = 2;
 };
 
 //////////////

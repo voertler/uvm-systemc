@@ -41,12 +41,10 @@ namespace uvm {
 //! Creates a new instance of #uvm_tree_printer
 //------------------------------------------------------------------------------
 
-uvm_tree_printer::uvm_tree_printer()
+uvm_tree_printer::uvm_tree_printer( const std::string& name ) : uvm_printer(name)
 {
-  knobs.size = 0;
-  knobs.type_name = 0;
-  knobs.header = 0;
-  knobs.footer = 0;
+  set_size_enabled(false);
+  set_type_name_enabled(false);
   newline = "\n";
 }
 
@@ -62,121 +60,100 @@ uvm_tree_printer::~uvm_tree_printer()
 // member function: emit
 //
 //! Formats the collected information from prior calls to print_*
-//! into table format.
+//! into tree format.
 //------------------------------------------------------------------------------
 
 std::string uvm_tree_printer::emit()
 {
-  std::string s = knobs.prefix;
-  std::string space= "                                                                                                   ";
+  return m_emit_tree(get_indent(), get_separators(), newline);
+}
+
+// Shared formatting for tree and line printers.
+std::string uvm_printer::m_emit_tree( int indent, const std::string& separators,
+                                     const std::string& newline )
+{
+  m_collect_rows();
+  const std::string prefix = get_line_prefix();
+  std::string s = prefix;
   std::string user_format;
 
-  std::string linefeed = (newline.empty() || newline == " ") ? newline : (newline + knobs.prefix);
-
-  std::string separator_start;
-  std::string separator_end;
-
-  // make sure we access the separator characters only for a valid string length
-  if (knobs.separator.size() > 1)
-  {
-    separator_start = knobs.separator[0];
-    separator_end = knobs.separator[1];
-  }
+  const bool single_line = newline.empty() || newline == " ";
+  const std::string linefeed = single_line ? newline : newline + prefix;
+  const std::string separator_start = separators.substr(0, 1);
+  const std::string separator_end = separators.size() > 1 ? separators.substr(1, 1) : "";
 
   // Header
-  if (knobs.header)
-  {
-    user_format = format_header();
-    if (!user_format.empty())
-      s = s + user_format + linefeed;
-  }
+  user_format = format_header();
+  if (!user_format.empty())
+    s = s + user_format + linefeed;
 
   for( unsigned int i = 0; i < m_rows.size(); i++ )
   {
-    uvm_printer_row_info row = m_rows[i];
+    const uvm_printer_row_info& row = m_rows[i];
     user_format = format_row(row);
     if (user_format.empty())
     {
-      std::string indent_str;
-      indent_str = space.substr(1,row.level * knobs.indent);
+      s.append(row.level * indent, ' ');
 
       // Name (id)
-      if (knobs.identifier)
+      if (get_name_enabled())
       {
-        s = s + indent_str + row.name;
+        s += row.name;
         if (!row.name.empty() && row.name != "...")
           s = s + ": ";
       }
 
       // Type Name
-      if (row.val[0] == '@') // is an object w/ knobs.reference on
+      const bool show_type = get_type_name_enabled() && !row.type_name.empty() &&
+                             row.type_name != "-" && row.type_name != "...";
+      const bool id_in_type = show_type && (row.size == "-" || row.size == "...") &&
+                              !row.val.empty() && row.val[0] == '@';
+      if (id_in_type)
         s = s + "(" + row.type_name + row.val + ") ";
-      else
-        if (knobs.type_name &&
-             (!row.type_name.empty() ||
-              row.type_name != "-" ||
-              row.type_name != "..."))
-          s = s + "(" + row.type_name + ") ";
+      else if (show_type)
+        s = s + "(" + row.type_name + ") ";
 
       // Size
-      if (knobs.size)
-      {
-        if (!row.size.empty() || row.size != "-")
-            s = s + "(" + row.size + ") ";
-      }
+      if (get_size_enabled() && !row.size.empty() && row.size != "-")
+        s = s + "(" + row.size + ") ";
 
-      if ( i < m_rows.size()-1 )
+      const int end_level = i + 1 < m_rows.size() ? m_rows[i+1].level : 0;
+      if (end_level > row.level)
       {
-        if (m_rows[i+1].level > row.level)
-        {
-          s = s + separator_start + linefeed;
-          continue;
-        }
+        if (row.val != "-" && !id_in_type)
+          s += row.val + " ";
+        s = s + separator_start + linefeed;
+        continue;
       }
 
       // Value (unconditional)
       s = s + row.val + " " + linefeed;
 
-      // Scope handling...
-      if (i <= m_rows.size()-1)
+      // Scope handling
+      for (int l = row.level-1; l >= end_level; l--)
       {
-        int end_level;
-        if (i == m_rows.size()-1)
-          end_level = 0;
-        else
-          end_level = m_rows[i+1].level;
-
-        if (end_level < row.level)
-        {
-          std::string indent_str;
-          for (int l = row.level-1; l >= end_level; l--)
-          {
-            indent_str = space.substr(1,l * knobs.indent);
-            s = s + indent_str + separator_end + linefeed;
-          }
-        }
+        s.append(l * indent, ' ');
+        s += separator_end + linefeed;
       }
-
     }
     else
       s = s + user_format;
   }
 
   // Footer
-  if (knobs.footer)
-  {
-    user_format = format_footer();
-    if (!user_format.empty())
-      s = s + user_format + linefeed;
-  }
+  user_format = format_footer();
+  if (!user_format.empty())
+    s = s + user_format + linefeed;
 
-  if (newline.empty() || newline == " ")
-    s = s + '\n';
+  if (single_line)
+    s += '\n';
+  else if (s.size() >= linefeed.size() &&
+           s.compare(s.size() - linefeed.size(), linefeed.size(), linefeed) == 0)
+    s.resize(s.size() - prefix.size());
 
-  m_rows.clear();
+  uvm_printer::flush();
   return s;
 }
-
 
 //////////////
 
@@ -186,9 +163,9 @@ std::string uvm_tree_printer::emit()
 //! Returns the implementation-defined default tree printer.
 //------------------------------------------------------------------------------
 
-std::shared_ptr<uvm_tree_printer> uvm_tree_printer::get_default()
+uvm_handle<uvm_tree_printer> uvm_tree_printer::get_default()
 {
-  return std::shared_ptr<uvm_tree_printer>(uvm_coreservice_t::get()->get_uvm_default_tree_printer(), [](uvm_tree_printer*){});
+  return uvm_coreservice_t::get()->get_uvm_default_tree_printer();
 }
 
 //------------------------------------------------------------------------------
@@ -197,9 +174,41 @@ std::shared_ptr<uvm_tree_printer> uvm_tree_printer::get_default()
 //! Sets the implementation-defined default tree printer.
 //------------------------------------------------------------------------------
 
-void uvm_tree_printer::set_default(std::shared_ptr<uvm_tree_printer> printer)
+void uvm_tree_printer::set_default( uvm_handle<uvm_tree_printer> printer )
 {
-  uvm_coreservice_t::get()->set_uvm_default_tree_printer(printer.get());
+  uvm_coreservice_t::get()->set_uvm_default_tree_printer(printer);
+}
+
+std::string uvm_tree_printer::get_type_name() const
+{
+  return "uvm_tree_printer";
+}
+
+void uvm_tree_printer::set_indent( int indent )
+{
+  m_indent = indent < 0 ? 0 : indent;
+}
+
+int uvm_tree_printer::get_indent() const
+{
+  return m_indent;
+}
+
+void uvm_tree_printer::flush()
+{
+  uvm_printer::flush();
+  m_indent = 2;
+  m_separators = "{}";
+}
+
+void uvm_tree_printer::set_separators( const std::string& separators )
+{
+  m_separators = separators.substr(0, 2);
+}
+
+std::string uvm_tree_printer::get_separators() const
+{
+  return m_separators;
 }
 
 } // namespace uvm

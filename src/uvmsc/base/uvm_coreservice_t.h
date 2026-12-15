@@ -83,8 +83,8 @@ class uvm_coreservice_t
   virtual void set_default_comparer(std::shared_ptr<uvm_comparer>) = 0;
   
 
-  virtual std::shared_ptr<uvm_printer> get_default_printer() = 0;
-  virtual void set_default_printer(std::shared_ptr<uvm_printer>) = 0;
+  virtual uvm_handle<uvm_printer> get_default_printer() = 0;
+  virtual void set_default_printer(uvm_handle<uvm_printer>) = 0;
   
   static uvm_default_coreservice_t* get();
 

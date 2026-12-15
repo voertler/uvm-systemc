@@ -8,30 +8,30 @@ Mem[5] = 00ea2062afd5fe9ee
 Mem[6] = 0a1abd7f3042ae12f
 Mem[7] = 06c6f1e45458246e8
 UVM_INFO @ 0 s: reporter [RNTST] Running test test...
-test: (test@<removed by verify-uvm.pl>) {
-  drv: (user_driver@<removed by verify-uvm.pl>) @114
-  sqr: (user_sequencer@<removed by verify-uvm.pl>) {
+test: @<removed by verify-uvm.pl> {
+  drv: @<removed by verify-uvm.pl>
+  sqr: @<removed by verify-uvm.pl> {
     arbitration_queue: -
     lock_queue: -
   }
 }
-model: (mmap_type@<removed by verify-uvm.pl>) {
-  mem: (mem_type@<removed by verify-uvm.pl>) {
-    n_bits: 64
-    size: 8
+model: @<removed by verify-uvm.pl> {
+  mem: @<removed by verify-uvm.pl> {
+    n_bits: 0d64
+    size: 0d8
   }
-  default_map: (uvm_reg_map@<removed by verify-uvm.pl>) {
+  default_map: @<removed by verify-uvm.pl> {
     endian: UVM_LITTLE_ENDIAN
     effective sequencer: test.sqr
-    mem: (mem_type@<removed by verify-uvm.pl> + 0x100) @111 + 0x100
+    mem: @<removed by verify-uvm.pl> + 0x100
   }
 }
 UVM_INFO <removed by verify-uvm.pl> @ 0 s: reporter@@user_test_seq [TEST_SEQ] <><><><><><><><><><><><><><><><><><><><><><><>
 UVM_INFO <removed by verify-uvm.pl> @ 0 s: reporter@@user_test_seq [TEST_SEQ]   Starting Test Sequence
 UVM_INFO <removed by verify-uvm.pl> @ 0 s: reporter@@user_test_seq [TEST_SEQ] <><><><><><><><><><><><><><><><><><><><><><><>
 UVM_INFO <removed by verify-uvm.pl> @ 1 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -40,8 +40,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 2 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -50,8 +50,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 3 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -60,8 +60,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 4 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -70,8 +70,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 5 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -80,8 +80,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 6 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -90,8 +90,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 7 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr
@@ -100,8 +100,8 @@ txn: (user_transaction@<removed by verify-uvm.pl>) {
   r_wn: 0x0
 }
 UVM_INFO <removed by verify-uvm.pl> @ 8 us: test.drv [USRDRV] Received following transaction :
-txn: (user_transaction@<removed by verify-uvm.pl>) {
-  depth: 2
+user_test_seq.txn: @<removed by verify-uvm.pl> {
+  depth: 0d2
   parent sequence (name): user_test_seq
   parent sequence (full name): user_test_seq
   sequencer: test.sqr

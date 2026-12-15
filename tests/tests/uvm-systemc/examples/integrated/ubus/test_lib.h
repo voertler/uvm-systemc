@@ -61,7 +61,7 @@ public:
 
     // Create a specific depth printer for printing the created topology
     printer = new uvm::uvm_table_printer();
-    printer->knobs.depth = 3;
+    printer->set_max_depth(3);
   }
 
   void end_of_elaboration_phase(uvm::uvm_phase& phase) override

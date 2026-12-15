@@ -151,8 +151,8 @@ class uvm_default_coreservice_t : public uvm_coreservice_t
   std::shared_ptr<uvm_comparer> get_default_comparer() override;
   void set_default_comparer(std::shared_ptr<uvm_comparer>) override;
 
-  std::shared_ptr<uvm_printer> get_default_printer() override;
-  void set_default_printer(std::shared_ptr<uvm_printer>) override;
+  uvm_handle<uvm_printer> get_default_printer() override;
+  void set_default_printer(uvm_handle<uvm_printer>) override;
 
   /////////////////////////////////////////////////////
   // Implementation-defined member functions below,
@@ -257,12 +257,12 @@ class uvm_default_coreservice_t : public uvm_coreservice_t
   bool& get_uvm_resource_pool_m_has_wildcard_names();
 
   // uvm_printer_globals: uvm_default_table_printer, uvm_default_tree_printer, uvm_default_line_printer
-  uvm_table_printer* get_uvm_default_table_printer();
-  void set_uvm_default_table_printer( uvm_table_printer* printer );
-  uvm_tree_printer* get_uvm_default_tree_printer();
-  void set_uvm_default_tree_printer( uvm_tree_printer* printer );
-  uvm_line_printer* get_uvm_default_line_printer();
-  void set_uvm_default_line_printer( uvm_line_printer* printer );
+  uvm_handle<uvm_table_printer> get_uvm_default_table_printer();
+  void set_uvm_default_table_printer( uvm_handle<uvm_table_printer> printer );
+  uvm_handle<uvm_tree_printer> get_uvm_default_tree_printer();
+  void set_uvm_default_tree_printer( uvm_handle<uvm_tree_printer> printer );
+  uvm_handle<uvm_line_printer> get_uvm_default_line_printer();
+  void set_uvm_default_line_printer( uvm_handle<uvm_line_printer> printer );
 
   // uvm_phase: m_phase_hopper, m_phase_trace
   uvm_phase_queue<uvm_phase*>* get_uvm_phase_m_phase_hopper();
@@ -431,9 +431,9 @@ class uvm_default_coreservice_t : public uvm_coreservice_t
   std::shared_ptr<uvm_comparer> default_comparer;
   std::unique_ptr<uvm_status_container> status_container;
   std::unique_ptr<uvm_resource_pool> resource_pool;
-  uvm_table_printer* default_table_printer;
-  uvm_tree_printer* default_tree_printer;
-  uvm_line_printer* default_line_printer;
+  uvm_handle<uvm_table_printer> default_table_printer;
+  uvm_handle<uvm_tree_printer> default_tree_printer;
+  uvm_handle<uvm_line_printer> default_line_printer;
   std::unique_ptr<uvm_phase_queue<uvm_phase*> > phase_hopper;
   std::unique_ptr<uvm_reg_map> reg_map_backdoor;
   std::unique_ptr<uvm_phase> uvm_schedule;
@@ -467,7 +467,7 @@ class uvm_default_coreservice_t : public uvm_coreservice_t
   std::unique_ptr<uvm_pre_shutdown_phase> pre_shutdown_phase_ptr;
   std::unique_ptr<uvm_shutdown_phase> shutdown_phase_ptr;
   std::unique_ptr<uvm_post_shutdown_phase> post_shutdown_phase_ptr;
-  std::shared_ptr<uvm_printer> default_printer;
+  uvm_handle<uvm_printer> default_printer;
   uvm_domain* common_domain;
   uvm_domain* uvm_domain_ptr;
   bool resource_pool_has_wildcard_names;

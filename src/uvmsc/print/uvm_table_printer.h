@@ -44,14 +44,18 @@ class uvm_table_printer : public uvm_printer
 {
  public:
 
-  uvm_table_printer();
+  std::string get_type_name() const override;
+  static uvm_handle<uvm_table_printer> get_default();
+  static void set_default( uvm_handle<uvm_table_printer> printer );
+
+  uvm_table_printer( const std::string& name = "" );
 
   std::string emit() override;
+  virtual void set_indent( int indent );
+  virtual int get_indent() const;
 
-  static std::shared_ptr<uvm_table_printer> get_default(); 
-  
-  static void set_default(std::shared_ptr<uvm_table_printer>);
-  
+  void flush() override;
+
   // Variables: m_max_*
   //
   // holds max size of each column, so table columns can be resized dynamically
@@ -64,6 +68,8 @@ class uvm_table_printer : public uvm_printer
 
   void calculate_max_widths();
 
+ private:
+  int m_indent = 2;
 };
 
 //////////////

@@ -213,15 +213,14 @@ void uvm_default_coreservice_t::set_default_packer( std::shared_ptr<uvm_packer> 
   default_packer = packer;
 }
 
-std::shared_ptr<uvm_printer> uvm_default_coreservice_t::get_default_printer() 
+uvm_handle<uvm_printer> uvm_default_coreservice_t::get_default_printer()
 {
-	if (default_printer == nullptr) {
-		default_printer = std::shared_ptr<uvm_printer>(get_uvm_default_table_printer(), [](uvm_printer*){});
-	}
-	return default_printer;
+  if (!default_printer)
+    default_printer = get_uvm_default_table_printer();
+  return default_printer;
 }
 
-void uvm_default_coreservice_t::set_default_printer( std::shared_ptr<uvm_printer> printer )
+void uvm_default_coreservice_t::set_default_printer( uvm_handle<uvm_printer> printer )
 {
   default_printer = printer;
 }
@@ -390,43 +389,40 @@ bool& uvm_default_coreservice_t::get_uvm_resource_pool_m_has_wildcard_names()
   return resource_pool_has_wildcard_names;
 }
 
-uvm_table_printer* uvm_default_coreservice_t::get_uvm_default_table_printer() 
+uvm_handle<uvm_table_printer> uvm_default_coreservice_t::get_uvm_default_table_printer()
 {
-	if (default_table_printer == nullptr) {
-		default_table_printer = new uvm_table_printer;
-	}
+  if (!default_table_printer)
+    default_table_printer = uvm_make_handle<uvm_table_printer>();
   return default_table_printer;
 }
 
-void uvm_default_coreservice_t::set_uvm_default_table_printer( uvm_table_printer* printer )
+void uvm_default_coreservice_t::set_uvm_default_table_printer( uvm_handle<uvm_table_printer> printer )
 {
   default_table_printer = printer;
 }
 
 
-uvm_tree_printer* uvm_default_coreservice_t::get_uvm_default_tree_printer() 
+uvm_handle<uvm_tree_printer> uvm_default_coreservice_t::get_uvm_default_tree_printer()
 {
-    if (default_tree_printer == nullptr) {
-        default_tree_printer = new uvm_tree_printer;
-    }
+  if (!default_tree_printer)
+    default_tree_printer = uvm_make_handle<uvm_tree_printer>();
   return default_tree_printer;
 }
 
-void uvm_default_coreservice_t::set_uvm_default_tree_printer( uvm_tree_printer* printer )
+void uvm_default_coreservice_t::set_uvm_default_tree_printer( uvm_handle<uvm_tree_printer> printer )
 {
   default_tree_printer = printer;
 }
 
 
-uvm_line_printer* uvm_default_coreservice_t::get_uvm_default_line_printer() 
+uvm_handle<uvm_line_printer> uvm_default_coreservice_t::get_uvm_default_line_printer()
 {
-    if (default_line_printer == nullptr) {
-        default_line_printer = new uvm_line_printer;
-    }
+  if (!default_line_printer)
+    default_line_printer = uvm_make_handle<uvm_line_printer>();
   return default_line_printer;
 }
 
-void uvm_default_coreservice_t::set_uvm_default_line_printer( uvm_line_printer* printer )
+void uvm_default_coreservice_t::set_uvm_default_line_printer( uvm_handle<uvm_line_printer> printer )
 {
   default_line_printer = printer;
 }

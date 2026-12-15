@@ -24,6 +24,6 @@
 #include "uvmsc/print/uvm_table_printer.h"
 #include "uvmsc/print/uvm_tree_printer.h"
 #include "uvmsc/print/uvm_line_printer.h"
-#include "uvmsc/print/uvm_printer_knobs.h"
+#include "uvmsc/print/uvm_printer_element.h"
 
 #endif /* UVM_PRINT_H_ */

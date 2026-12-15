@@ -1361,11 +1361,11 @@ ubus_transfer_inst  ubus_transfer  -     @<removed by verify-uvm.pl>
 ---------------------------------------------------
 UVM_INFO <removed by verify-uvm.pl> @ 2280 ns: test_2m_4s.ubus_example_tb0.ubus0.masters[1].sequencer@@loop_read_modify_write_seq.rmw_seq [read_modify_write_seq] sequence finished.
 UVM_INFO <removed by verify-uvm.pl> @ 2330 ns: test_2m_4s.ubus_example_tb0.scoreboard0 [ubus_example_scoreboard] Reporting scoreboard information...
--------------------------------------------------------------
-Name                Type                     Size  Value
--------------------------------------------------------------
-scoreboard0         ubus_example_scoreboard  -     @<removed by verify-uvm.pl>
--------------------------------------------------------------
+-----------------------------------------------------------------------------
+Name                                     Type                     Size  Value
+-----------------------------------------------------------------------------
+test_2m_4s.ubus_example_tb0.scoreboard0  ubus_example_scoreboard  -     @<removed by verify-uvm.pl>
+-----------------------------------------------------------------------------
 UVM_INFO <removed by verify-uvm.pl> @ 2330 ns: test_2m_4s [test_2m_4s] ** UVM TEST PASSED **
 UVM_INFO <removed by verify-uvm.pl> @ 2330 ns: reporter [UVM/REPORT/SERVER]
 --- UVM Report Summary ---

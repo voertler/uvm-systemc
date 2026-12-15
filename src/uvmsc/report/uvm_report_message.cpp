@@ -84,7 +84,7 @@ void uvm_report_message_element_base::set_action(uvm_action action)
 // Member function: print
 //----------------------------------------------------------------------
 
-void uvm_report_message_element_base::print(uvm_printer* printer) const
+void uvm_report_message_element_base::print(const uvm_printer* printer) const
 {
   if (m_action & (UVM_LOG | UVM_DISPLAY))
     do_print(*printer);
@@ -513,11 +513,9 @@ void uvm_report_message_element_container::add_object(
 
 void uvm_report_message_element_container::do_print( const uvm_printer& printer ) const
 {
-  uvm_printer lprinter = printer;
-
-  uvm_object::do_print(lprinter);
+  uvm_object::do_print(printer);
   for(unsigned int i = 0; i < m_elements.size(); i++)
-    m_elements[i]->print(&lprinter);
+    m_elements[i]->print(&printer);
 }
 
 //----------------------------------------------------------------------

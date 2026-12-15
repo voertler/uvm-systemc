@@ -56,7 +56,7 @@ class uvm_report_message_element_base
 
   virtual void set_action( uvm_action action );
 
-  void print( uvm_printer* printer ) const;
+  void print( const uvm_printer* printer ) const;
   virtual void do_print( const uvm_printer& printer ) const = 0;
 
   void record( uvm_recorder* recorder );

@@ -333,8 +333,12 @@ void uvm_root::print_topology( uvm_printer* printer )
 {
   std::string s;
 
+  uvm_handle<uvm_printer> default_printer;
   if (printer == nullptr)
-    printer = uvm_coreservice_t::get()->get_default_printer().get();
+  {
+    default_printer = uvm_printer::get_default();
+    printer = default_printer.get();
+  }
 
   if (m_children.size() == 0)
   {

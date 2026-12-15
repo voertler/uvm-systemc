@@ -6,8 +6,8 @@ Name        Type       Size  Value
 ----------------------------------
 blk         <unknown>  -     @<removed by verify-uvm.pl>
   m         <unknown>  -     @<removed by verify-uvm.pl>
-    n_bits  int        32    65
-    size    int        32    256
+    n_bits  int        32    0d65
+    size    int        32    0d256
 ----------------------------------
 UVM_INFO <removed by verify-uvm.pl> @ 0 s: reporter [UVM/REPORT/CATCHER]
 --- UVM Report catcher Summary ---

@@ -23,12 +23,16 @@
 #ifndef UVM_PRINTER_H_
 #define UVM_PRINTER_H_
 
-#include <list>
+#include <map>
+#include <set>
+#include <vector>
 #include <memory>
 #include <systemc>
 
 #include "uvmsc/base/uvm_object_globals.h"
-#include "uvmsc/print/uvm_printer_knobs.h"
+#include "uvmsc/print/uvm_printer_element.h"
+#include "uvmsc/base/uvm_object.h"
+#include "uvmsc/base/uvm_handle.h"
 #include "uvmsc/misc/uvm_scope_stack.h"
 
 //////////////
@@ -55,7 +59,7 @@ typedef struct {
 //! different print formats or policies.
 //------------------------------------------------------------------------------
 
-class uvm_printer
+class uvm_printer : public uvm_object
 {
  public:
   friend class uvm_object;
@@ -64,9 +68,11 @@ class uvm_printer
   // UVM Standard LRM API below
   //--------------------------------------------------------------------------
 
-  static std::shared_ptr<uvm_printer> get_default();
+  uvm_printer( const std::string& name = "" );
+  ~uvm_printer() override;
+  static uvm_handle<uvm_printer> get_default();
 
-  static void set_default(std::shared_ptr<uvm_printer>);
+  static void set_default( uvm_handle<uvm_printer> printer );
 
   //--------------------------------------------------------------------------
   // Group: Methods for printer usage
@@ -89,6 +95,15 @@ class uvm_printer
   virtual void print_real( const std::string& name,
                            double value,
                            const char* scope_separator = "." ) const;
+
+  virtual void print_real( const std::string& name, float value,
+                           const char* scope_separator = "." ) const;
+
+  virtual void print_float( const std::string& name, float value,
+                            const char* scope_separator = "." ) const;
+
+  virtual void print_object( const std::string& name, uvm_object* value,
+                             const char* scope_separator = "." ) const;
 
   virtual void print_double( const std::string& name,
                              double value,
@@ -140,45 +155,100 @@ class uvm_printer
 
   void print_array_footer( int size = 0 ) const;
 
-  // member variable: knobs
-  //
-  //! The knob object provides access to the variety of knobs associated with a
-  //! specific printer instance.
+  virtual void print_generic_element( const std::string& name,
+                                      const std::string& type_name,
+                                      const std::string& size,
+                                      const std::string& value ) const;
 
-  uvm_printer_knobs knobs;
+  virtual void flush();
 
-  /////////////////////////////////////////////////////
-  // Implementation-defined member functions below,
-  // not part of UVM Class reference / LRM
-  /////////////////////////////////////////////////////
+  // Group: Printer configuration
+  virtual void set_name_enabled( bool value );
+  virtual bool get_name_enabled() const;
 
-  // destructor
-  virtual ~uvm_printer();
+  virtual void set_type_name_enabled( bool value );
+  virtual bool get_type_name_enabled() const;
 
- private:
+  virtual void set_size_enabled( bool value );
+  virtual bool get_size_enabled() const;
 
-  bool istop() const;
+  virtual void set_id_enabled( bool value );
+  virtual bool get_id_enabled() const;
 
-  // member variables below
+  virtual void set_radix_enabled( bool value );
+  virtual bool get_radix_enabled() const;
 
-  mutable uvm_scope_stack m_scope;
+  virtual void set_root_enabled( bool value );
+  virtual bool get_root_enabled() const;
 
-  std::string m_string;
+  virtual void set_default_radix( uvm_radix_enum value );
+  virtual uvm_radix_enum get_default_radix() const;
+
+  virtual void set_recursion_policy( uvm_recursion_policy_enum value );
+  virtual uvm_recursion_policy_enum get_recursion_policy() const;
+
+  virtual void set_max_depth( int value );
+  virtual int get_max_depth() const;
+
+  virtual void set_file( UVM_FILE value );
+  virtual UVM_FILE get_file() const;
+
+  virtual void set_line_prefix( const std::string& value );
+  virtual std::string get_line_prefix() const;
+
+  virtual void set_begin_elements( int elements = 5 );
+  virtual int get_begin_elements() const;
+
+  virtual void set_end_elements( int elements = 5 );
+  virtual int get_end_elements() const;
+
+  virtual void set_radix_string( uvm_radix_enum radix, std::string prefix );
+  virtual std::string get_radix_string( uvm_radix_enum radix ) const;
+
+  // Group: Element stack
+  virtual void push_element( const std::string& name, const std::string& type_name,
+                             const std::string& size, const std::string& value = "" );
+  virtual void pop_element();
 
  protected:
-  // constructor disabled for application
-  uvm_printer();
+  virtual uvm_printer_element* get_bottom_element() const;
+  virtual uvm_printer_element* get_top_element() const;
 
-  typedef std::vector<uvm_printer_row_info> m_row_vecT;
-  typedef m_row_vecT::iterator m_row_vecItT;
-  mutable m_row_vecT m_rows;
+  // Implementation-defined formatting support
+  using m_row_vecT = std::vector<uvm_printer_row_info>;
+  using m_row_vecItT = m_row_vecT::iterator;
+  m_row_vecT m_rows;
+  void m_collect_rows();
 
-  std::list<bool> m_array_stack;
+ private:
+  friend class uvm_line_printer;
+  friend class uvm_tree_printer;
 
-}; // class uvm_printer
-
-
-//////////////
+  std::string m_emit_tree( int indent, const std::string& separators,
+                           const std::string& newline );
+  bool istop() const;
+  void m_append_rows( const uvm_printer_element& element, int level );
+  // Only objects on the current print path count towards the recursion depth.
+  mutable std::set<const uvm_object*> m_print_path;
+  mutable uvm_scope_stack m_scope;
+  mutable unsigned int m_array_depth = 0;
+  mutable std::unique_ptr<uvm_printer_element> m_root;
+  mutable std::vector<uvm_printer_element*> m_stack;
+  std::map<uvm_radix_enum, std::string> m_radix_strings;
+  bool m_name_enabled = true;
+  bool m_type_name_enabled = true;
+  bool m_size_enabled = true;
+  bool m_id_enabled = true;
+  bool m_radix_enabled = true;
+  bool m_root_enabled = true;
+  uvm_radix_enum m_default_radix = UVM_HEX;
+  uvm_recursion_policy_enum m_recursion_policy = UVM_DEFAULT_POLICY;
+  int m_max_depth = -1;
+  UVM_FILE m_file = &std::cout;
+  std::string m_line_prefix;
+  int m_begin_elements = 5;
+  int m_end_elements = 5;
+};
 
 } // namespace uvm
 

@@ -40,7 +40,7 @@ namespace uvm {
 //! Creates a new instance of #uvm_table_printer
 //------------------------------------------------------------------------------
 
-uvm_table_printer::uvm_table_printer()
+uvm_table_printer::uvm_table_printer( const std::string& name ) : uvm_printer(name)
 {
   m_max_name = 4;
   m_max_type = 4;
@@ -57,42 +57,38 @@ uvm_table_printer::uvm_table_printer()
 
 std::string uvm_table_printer::emit()
 {
-  std::string s;
+  m_collect_rows();
+  const std::string prefix = get_line_prefix();
+  std::string s = prefix;
   std::string user_format;
-  std::string dash = "---------------------------------------------------------------------------------------------------";
-  std::string space= "                                                                                                   ";
   std::string dashes;
 
-  std::string linefeed = '\n'+ knobs.prefix;
+  std::string linefeed = '\n'+ prefix;
 
   calculate_max_widths();
 
-  if (knobs.header)
   {
     std::string header;
     user_format = format_header();
     if (user_format.empty())
     {
-      std::string dash_id, dash_typ, dash_sz;
-      std::string head_id, head_typ, head_sz;
-
-      if (knobs.identifier)
+      if (get_name_enabled())
       {
-        dashes = dash.substr(1,m_max_name+2);
-        header = "Name" + space.substr(1,m_max_name-2);
+        dashes = std::string(m_max_name+2, '-');
+        header = "Name" + std::string(m_max_name-2, ' ');
       }
-      if (knobs.type_name)
+      if (get_type_name_enabled())
       {
-        dashes = dashes + dash.substr(1,m_max_type+2);
-        header = header + "Type" + space.substr(1,m_max_type-2);
+        dashes = dashes + std::string(m_max_type+2, '-');
+        header = header + "Type" + std::string(m_max_type-2, ' ');
       }
-      if (knobs.size)
+      if (get_size_enabled())
       {
-        dashes = dashes + dash.substr(1,m_max_size+2);
-        header = header + "Size" + space.substr(1,m_max_size-2);
+        dashes = dashes + std::string(m_max_size+2, '-');
+        header = header + "Size" + std::string(m_max_size-2, ' ');
       }
-      dashes = dashes + dash.substr(1,m_max_value) + linefeed;
-      header = header + "Value" + space.substr(1,m_max_value-5) + linefeed;
+      dashes = dashes + std::string(m_max_value, '-') + linefeed;
+      header = header + "Value" + std::string(m_max_value-5, ' ') + linefeed;
 
       s = s + dashes + header + dashes;
     }
@@ -108,30 +104,28 @@ std::string uvm_table_printer::emit()
     if (user_format.empty())
     {
       std::string row_str;
-      if (knobs.identifier)
-        row_str = space.substr(1,row.level * knobs.indent) + row.name +
-                  space.substr(1,m_max_name-row.name.length()-(row.level*knobs.indent)+2);
-      if (knobs.type_name)
-        row_str = row_str + row.type_name + space.substr(1,m_max_type-row.type_name.length()+2);
-      if (knobs.size)
-        row_str = row_str + row.size + space.substr(1,m_max_size-row.size.length()+2);
+      if (get_name_enabled())
+        row_str = std::string(row.level * get_indent(), ' ') + row.name +
+                  std::string(m_max_name-row.name.length()-(row.level*get_indent())+2, ' ');
+      if (get_type_name_enabled())
+        row_str = row_str + row.type_name + std::string(m_max_type-row.type_name.length()+2, ' ');
+      if (get_size_enabled())
+        row_str = row_str + row.size + std::string(m_max_size-row.size.length()+2, ' ');
       // value
-      s = s + row_str + row.val + linefeed; // space.substr(1,m_max_value-row.val.length())
+      s = s + row_str + row.val + linefeed;
     }
     else
       s = s + user_format + linefeed;
   } // rows
 
-  if (knobs.footer)
-  {
-    user_format = format_footer();
-    if (user_format.empty())
-      s = s + dashes;
-    else
-      s = s + user_format + linefeed;
-  } // footer
-  /* */
-  m_rows.clear(); // flush content
+  user_format = format_footer();
+  if (user_format.empty())
+    s = s + dashes;
+  else
+    s = s + user_format + linefeed;
+
+  s.resize(s.size() - prefix.size());
+  flush();
   return s;
 }
 
@@ -141,9 +135,9 @@ std::string uvm_table_printer::emit()
 //! Returns the implementation-defined default table printer.
 //------------------------------------------------------------------------------
 
-std::shared_ptr<uvm_table_printer> uvm_table_printer::get_default()
+uvm_handle<uvm_table_printer> uvm_table_printer::get_default()
 {
-  return std::shared_ptr<uvm_table_printer>(uvm_coreservice_t::get()->get_uvm_default_table_printer(), [](uvm_table_printer*){});
+  return uvm_coreservice_t::get()->get_uvm_default_table_printer();
 }
 
 //------------------------------------------------------------------------------
@@ -152,9 +146,9 @@ std::shared_ptr<uvm_table_printer> uvm_table_printer::get_default()
 //! Sets the implementation-defined default table printer.
 //------------------------------------------------------------------------------
 
-void uvm_table_printer::set_default(std::shared_ptr<uvm_table_printer> printer)
+void uvm_table_printer::set_default( uvm_handle<uvm_table_printer> printer )
 {
-  uvm_coreservice_t::get()->set_uvm_default_table_printer(printer.get());
+  uvm_coreservice_t::get()->set_uvm_default_table_printer(printer);
 }
 
 //------------------------------------------------------------------------------
@@ -171,7 +165,7 @@ void uvm_table_printer::calculate_max_widths()
 
     uvm_printer_row_info row = (*it);
 
-    name_len = knobs.indent * row.level + (int)row.name.length();
+    name_len = get_indent() * row.level + (int)row.name.length();
 
     if (name_len > m_max_name)
       m_max_name = name_len;
@@ -193,5 +187,30 @@ void uvm_table_printer::calculate_max_widths()
 }
 
 //////////////
+
+std::string uvm_table_printer::get_type_name() const
+{
+  return "uvm_table_printer";
+}
+
+void uvm_table_printer::set_indent( int indent )
+{
+  m_indent = indent < 0 ? 0 : indent;
+}
+
+int uvm_table_printer::get_indent() const
+{
+  return m_indent;
+}
+
+void uvm_table_printer::flush()
+{
+  uvm_printer::flush();
+  m_max_name = 4;
+  m_max_type = 4;
+  m_max_size = 4;
+  m_max_value = 5;
+  m_indent = 2;
+}
 
 } // namespace uvm
